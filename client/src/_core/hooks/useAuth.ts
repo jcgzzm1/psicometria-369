@@ -2,6 +2,7 @@ import { startLogin } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { TRPCClientError } from "@trpc/client";
 import { useCallback, useEffect, useMemo } from "react";
+import { signOutSupabase } from "@/lib/supabaseAuth";
 
 type UseAuthOptions = {
   disabled?: boolean;
@@ -31,6 +32,7 @@ export function useAuth(options?: UseAuthOptions) {
 
   const logout = useCallback(async () => {
     try {
+      await signOutSupabase();
       await logoutMutation.mutateAsync();
     } catch (error: unknown) {
       if (
@@ -104,4 +106,3 @@ export function useAuth(options?: UseAuthOptions) {
     logout,
   };
 }
-
