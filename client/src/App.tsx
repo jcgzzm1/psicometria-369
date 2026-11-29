@@ -7,12 +7,14 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import { AdminAssignments, AdminDashboard, AdminInstruments, AdminPeople, AdminPersonHistory } from "./pages/Admin";
 import { AssessmentPage, CandidateHome, ResultReport } from "./pages/Evaluation";
 import Home from "./pages/Home";
+import Login from "./pages/Login";
 
 function AppRoutes() {
   // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      <Route path={"/login"} component={Login} />
       <Route path={"/admin"} component={AdminDashboard} />
       <Route path={"/admin/personas"} component={AdminPeople} />
       <Route path={"/admin/personas/:id"} component={AdminPersonHistory} />
@@ -52,4 +54,3 @@ function App() {
 }
 
 export default App;
-
