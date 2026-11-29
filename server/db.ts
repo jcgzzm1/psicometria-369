@@ -28,9 +28,10 @@ let _db: ReturnType<typeof drizzle> | null = null;
 let _client: ReturnType<typeof postgres> | null = null;
 
 export async function getDb() {
-  if (!_db && process.env.DATABASE_URL) {
+  const configuredUrl = ENV.databaseUrl;
+  if (!_db && configuredUrl) {
     try {
-      const connectionString = process.env.DATABASE_URL;
+      const connectionString = configuredUrl;
       const isLocal = connectionString.includes("localhost") || connectionString.includes("127.0.0.1");
       _client = postgres(connectionString, {
         max: 5,
@@ -515,4 +516,3 @@ export async function getAdminDashboard() {
     recent: records.slice(0, 8),
   };
 }
-
