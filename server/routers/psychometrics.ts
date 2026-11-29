@@ -18,8 +18,8 @@ import {
   saveItemResponse,
   updateTestScoringConfig,
   updateOrganizationPrivacy,
-} from "../db";
-import { adminProcedure, protectedProcedure, router } from "../_core/trpc";
+} from "../db.js";
+import { adminProcedure, protectedProcedure, router } from "../_core/trpc.js";
 
 const scoringConfigSchema = z.object({
   lowMax: z.number().min(0).max(100),

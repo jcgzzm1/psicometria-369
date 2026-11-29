@@ -1,4 +1,4 @@
-import type { TestDefinition } from "./psychometrics";
+import type { TestDefinition } from "./psychometrics.js";
 
 export type DimensionScore = {
   id: string;

@@ -13,14 +13,14 @@ import {
   testItems,
   users,
   type InsertUser,
-} from "../drizzle/schema";
-import { getCatalogTest, TEST_CATALOG, type TestDefinition } from "../shared/psychometrics";
-import { hasAssignmentAccess, isAllowedResponse, isPrivacyConfigurationComplete } from "../shared/evaluationGuards";
-import { getResumeState, validateCompletion, validateConsentAcceptance, validateResponseSave } from "../shared/assessmentWorkflow";
-import { scoreTest } from "../shared/scoring";
-import type { User } from "../drizzle/schema";
-import { ENV } from "./_core/env";
-import { buildUserUpsertPlan } from "./userUpsert";
+} from "../drizzle/schema.js";
+import { getCatalogTest, TEST_CATALOG, type TestDefinition } from "../shared/psychometrics.js";
+import { hasAssignmentAccess, isAllowedResponse, isPrivacyConfigurationComplete } from "../shared/evaluationGuards.js";
+import { getResumeState, validateCompletion, validateConsentAcceptance, validateResponseSave } from "../shared/assessmentWorkflow.js";
+import { scoreTest } from "../shared/scoring.js";
+import type { User } from "../drizzle/schema.js";
+import { ENV } from "./_core/env.js";
+import { buildUserUpsertPlan } from "./userUpsert.js";
 
 type ScoringConfig = TestDefinition["scoringConfig"];
 
