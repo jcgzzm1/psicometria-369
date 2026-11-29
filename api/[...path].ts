@@ -1,1 +1,1 @@
-export { default } from "../server/_core/app";
+export { default } from "../server/_core/app.js";
