@@ -3,7 +3,7 @@ import { ForbiddenError } from "@shared/_core/errors";
 import axios, { type AxiosInstance } from "axios";
 import { parse as parseCookieHeader } from "cookie";
 import type { Request } from "express";
-import { SignJWT, jwtVerify } from "jose";
+import { createRemoteJWKSet, SignJWT, jwtVerify, type JWTPayload } from "jose";
 import type { User } from "../../drizzle/schema";
 import * as db from "../db";
 import { ENV } from "./env";
@@ -27,6 +27,15 @@ export type SessionPayload = {
 const EXCHANGE_TOKEN_PATH = `/webdev.v1.WebDevAuthPublicService/ExchangeToken`;
 const GET_USER_INFO_PATH = `/webdev.v1.WebDevAuthPublicService/GetUserInfo`;
 const GET_USER_INFO_WITH_JWT_PATH = `/webdev.v1.WebDevAuthPublicService/GetUserInfoWithJwt`;
+
+let supabaseJwks: ReturnType<typeof createRemoteJWKSet> | null = null;
+
+function getSupabaseJwks() {
+  if (!supabaseJwks && ENV.supabaseUrl) {
+    supabaseJwks = createRemoteJWKSet(new URL(`${ENV.supabaseUrl.replace(/\/+$/, "")}/auth/v1/.well-known/jwks.json`));
+  }
+  return supabaseJwks;
+}
 
 class OAuthService {
   constructor(private client: ReturnType<typeof axios.create>) {
@@ -255,7 +264,56 @@ class SDKServer {
     } as GetUserInfoWithJwtResponse;
   }
 
+  private async authenticateSupabaseToken(token: string): Promise<AuthenticatedUser> {
+    const issuer = `${ENV.supabaseUrl.replace(/\/+$/, "")}/auth/v1`;
+    let payload: JWTPayload;
+    try {
+      const jwks = getSupabaseJwks();
+      if (!jwks) throw new Error("Supabase JWKS is not configured");
+      ({ payload } = await jwtVerify(token, jwks, { issuer }));
+    } catch (jwksError) {
+      if (!ENV.supabaseJwtSecret) throw jwksError;
+      ({ payload } = await jwtVerify(token, new TextEncoder().encode(ENV.supabaseJwtSecret), {
+        algorithms: ["HS256"],
+        issuer,
+      }));
+    }
+
+    const openId = typeof payload.sub === "string" ? payload.sub : "";
+    const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : null;
+    const metadata = payload.user_metadata && typeof payload.user_metadata === "object"
+      ? payload.user_metadata as Record<string, unknown>
+      : {};
+    const name = typeof metadata.name === "string" ? metadata.name : email?.split("@")[0] ?? "Usuario";
+    if (!openId) throw ForbiddenError("Supabase session missing subject");
+
+    await db.upsertUser({
+      openId,
+      name,
+      email,
+      loginMethod: "supabase",
+      ...(email && ENV.adminEmail && email === ENV.adminEmail ? { role: "admin" as const } : {}),
+      lastSignedIn: new Date(),
+    });
+    const user = await db.getUserByOpenId(openId);
+    if (!user) throw ForbiddenError("User not found after Supabase sync");
+    return user;
+  }
+
   async authenticateRequest(req: Request): Promise<AuthenticatedUser> {
+    const authHeader = req.headers.authorization;
+    const bearerToken = typeof authHeader === "string" && authHeader.startsWith("Bearer ")
+      ? authHeader.slice(7)
+      : undefined;
+
+    if (bearerToken && ENV.supabaseUrl) {
+      try {
+        return await this.authenticateSupabaseToken(bearerToken);
+      } catch (error) {
+        console.warn("[Auth] Supabase token verification failed", String(error));
+      }
+    }
+
     // 1. Prefer the session cookie (regular OAuth login).
     const cookies = this.parseCookies(req.headers.cookie);
     let sessionToken = cookies.get(COOKIE_NAME);
@@ -264,10 +322,7 @@ class SDKServer {
     //    sessionStorage), used when the browser blocks iframe cookies such as
     //    Safari ITP, private browsing, or iOS/Android WebView.
     if (!sessionToken) {
-      const authHeader = req.headers.authorization;
-      if (typeof authHeader === "string" && authHeader.startsWith("Bearer ")) {
-        sessionToken = authHeader.slice(7);
-      }
+      sessionToken = bearerToken;
     }
 
     const session = await this.verifySession(sessionToken);
