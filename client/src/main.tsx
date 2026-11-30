@@ -6,6 +6,7 @@ import { createRoot } from "react-dom/client";
 import superjson from "superjson";
 import App from "./App";
 import "./index.css";
+import { getValidAccessToken } from "./lib/supabaseAuth";
 
 const queryClient = new QueryClient();
 
@@ -14,7 +15,9 @@ const trpcClient = trpc.createClient({
     httpBatchLink({
       url: "/api/trpc",
       transformer: superjson,
-      headers() {
+      async headers() {
+        const supabaseToken = await getValidAccessToken();
+        if (supabaseToken) return { Authorization: `Bearer ${supabaseToken}` };
         // Preview auto-login fallback: when the browser blocks iframe cookies
         // (Safari ITP / private browsing / WebView), the runtime mirrors the
         // session into sessionStorage so we can forward it as a Bearer token.
