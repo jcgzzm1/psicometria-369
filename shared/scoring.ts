@@ -38,9 +38,10 @@ function calculatePercentile(scorePercent: number, config: TestDefinition["scori
 }
 
 export function scoreTest(definition: TestDefinition, answers: AnswerMap): ScoringResult {
+  const scoringMode = definition.scoringConfig.mode ?? (definition.category === "personality" ? "profile" : "performance");
   const dimensions = definition.dimensions.map(dimension => {
     const items = definition.items.filter(item => item.dimensionId === dimension.id);
-    const rawScore = items.reduce((total, item) => {
+    const observedScore = items.reduce((total, item) => {
       const answer = answers[item.id];
       if (typeof answer !== "number") return total;
       const highestOptionValue = Math.max(...item.options.map(option => option.value));
@@ -48,7 +49,10 @@ export function scoreTest(definition: TestDefinition, answers: AnswerMap): Scori
       const corrected = item.reverseScored ? highestOptionValue + lowestOptionValue - answer : answer;
       return total + Math.max(0, corrected);
     }, 0);
-    const maxScore = items.reduce((total, item) => total + Math.max(...item.options.map(option => option.value)), 0);
+    const minimumScore = items.reduce((total, item) => total + Math.min(...item.options.map(option => option.value)), 0);
+    const maximumScore = items.reduce((total, item) => total + Math.max(...item.options.map(option => option.value)), 0);
+    const rawScore = Math.max(0, observedScore - minimumScore);
+    const maxScore = Math.max(0, maximumScore - minimumScore);
     const scorePercent = maxScore === 0 ? 0 : Math.round((rawScore / maxScore) * 100);
     return {
       id: dimension.id,
@@ -64,8 +68,15 @@ export function scoreTest(definition: TestDefinition, answers: AnswerMap): Scori
   const maxScore = dimensions.reduce((total, dimension) => total + dimension.maxScore, 0);
   const scorePercent = maxScore === 0 ? 0 : Math.round((rawScore / maxScore) * 100);
   const level = getLevel(scorePercent, definition.scoringConfig);
-  const recommendation = level === "alto" ? "seleccion" : level === "medio" ? "desarrollo" : "alerta";
-  const percentile = calculatePercentile(scorePercent, definition.scoringConfig);
+  const recommendation = scoringMode === "profile"
+    ? "desarrollo"
+    : level === "alto" ? "seleccion" : level === "medio" ? "desarrollo" : "alerta";
+  const percentile = scoringMode === "profile" ? null : calculatePercentile(scorePercent, definition.scoringConfig);
+  const interpretation = scoringMode === "profile"
+    ? "Este instrumento genera un perfil por dimensiones; no existe una puntuación global de aprobado o reprobado y no debe utilizarse como filtro automático."
+    : scoringMode === "situational"
+      ? "El resultado representa el juicio mostrado ante los escenarios incluidos y debe contrastarse con entrevista estructurada y evidencia del puesto."
+      : "El resultado representa el desempeño observado en los reactivos incluidos y debe interpretarse dentro del perfil del puesto.";
 
   return {
     rawScore,
@@ -75,6 +86,6 @@ export function scoreTest(definition: TestDefinition, answers: AnswerMap): Scori
     level,
     recommendation,
     dimensions,
-    note: `${definition.scoringConfig.referenceLabel}: resultado calculado con la configuración ${definition.scoringConfig.version}. ${percentile === null ? "No existe un baremo percentilar configurado para este instrumento." : "El percentil se estimó a partir de la tabla de referencia configurada por la organización."} Requiere interpretación humana y validación psicométrica antes de usarse para decisiones de alto impacto.`,
+    note: `${interpretation} ${definition.scoringConfig.referenceLabel}: configuración ${definition.scoringConfig.version}. ${percentile === null ? "No existe un baremo percentilar documentado para este instrumento." : "El percentil se estimó a partir de la tabla de referencia configurada por la organización."} Requiere interpretación humana y evidencia de validez para el uso previsto antes de utilizarse en decisiones de alto impacto.`,
   };
 }

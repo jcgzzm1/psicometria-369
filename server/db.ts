@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import {
@@ -83,6 +83,10 @@ function asScoringConfig(value: unknown): ScoringConfig {
     mediumMax: candidate.mediumMax,
     referenceLabel: typeof candidate.referenceLabel === "string" ? candidate.referenceLabel : fallback.referenceLabel,
     version: typeof candidate.version === "string" ? candidate.version : fallback.version,
+    mode: candidate.mode === "profile" || candidate.mode === "situational" || candidate.mode === "performance" ? candidate.mode : undefined,
+    evidenceStatus: candidate.evidenceStatus === "validated" || candidate.evidenceStatus === "pilot" ? candidate.evidenceStatus : undefined,
+    construct: typeof candidate.construct === "string" ? candidate.construct : undefined,
+    source: typeof candidate.source === "string" ? candidate.source : undefined,
     percentileReference: candidate.percentileReference && typeof candidate.percentileReference === "object"
       ? candidate.percentileReference
       : undefined,
@@ -141,6 +145,21 @@ export async function bootstrapCatalog() {
         scoringConfig: definition.scoringConfig,
       }).returning({ id: psychometricTests.id });
       testId = created.id;
+    } else {
+      const currentConfig = asScoringConfig(existing[0].scoringConfig);
+      await db.update(psychometricTests).set({
+        name: definition.name,
+        category: definition.category,
+        audience: definition.audience,
+        durationMinutes: definition.durationMinutes,
+        instructions: definition.instructions,
+        scoringConfig: {
+          ...definition.scoringConfig,
+          lowMax: currentConfig.lowMax,
+          mediumMax: currentConfig.mediumMax,
+          percentileReference: currentConfig.percentileReference,
+        },
+      }).where(eq(psychometricTests.id, testId));
     }
 
     const existingDimensions = await db.select().from(testDimensions).where(eq(testDimensions.testId, testId));
@@ -265,6 +284,27 @@ export async function createAssignment(input: { personId: number; testId: number
     process: input.process,
   }).returning({ id: evaluationAssignments.id });
   return { id: created.id, success: true } as const;
+}
+
+export async function createAssignmentBattery(input: { personId: number; testIds: number[]; process: string }) {
+  const db = await requireDb();
+  const organization = await getOrCreateOrganization();
+  const uniqueTestIds = Array.from(new Set(input.testIds));
+  if (!uniqueTestIds.length) throw new Error("Selecciona al menos un instrumento para la batería.");
+  const person = await db.select().from(people)
+    .where(and(eq(people.id, input.personId), eq(people.organizationId, organization.id)))
+    .limit(1);
+  if (!person[0]) throw new Error("La persona seleccionada no pertenece a la organización.");
+  const availableTests = await db.select({ id: psychometricTests.id }).from(psychometricTests)
+    .where(and(inArray(psychometricTests.id, uniqueTestIds), eq(psychometricTests.isActive, true)));
+  if (availableTests.length !== uniqueTestIds.length) throw new Error("Uno o más instrumentos no existen o están inactivos.");
+  const created = await db.insert(evaluationAssignments).values(uniqueTestIds.map(testId => ({
+    organizationId: organization.id,
+    personId: input.personId,
+    testId,
+    process: input.process,
+  }))).returning({ id: evaluationAssignments.id });
+  return { success: true, assignmentIds: created.map(record => record.id), count: created.length } as const;
 }
 
 export async function listAdminAssignments() {
@@ -468,9 +508,16 @@ export async function getEvaluationResult(assignmentId: number, user: User) {
   checkAssignmentAccess({ personUserId: row.person.userId, personEmail: row.person.email }, user);
   const result = await db.select().from(evaluationResults).where(eq(evaluationResults.assignmentId, assignmentId)).limit(1);
   if (!result[0]) return null;
+  const definition = getCatalogTest(row.test.code);
   return {
     person: { fullName: row.person.fullName, position: row.person.position, area: row.person.area },
-    test: { name: row.test.name, category: row.test.category },
+    test: {
+      name: row.test.name,
+      category: row.test.category,
+      audience: row.test.audience,
+      scoringMode: definition?.scoringConfig.mode ?? (row.test.category === "personality" ? "profile" : "performance"),
+      evidenceStatus: definition?.scoringConfig.evidenceStatus ?? "pilot",
+    },
     assignment: row.assignment,
     result: { ...result[0], dimensionScores: result[0].dimensionScores as unknown[] },
   };

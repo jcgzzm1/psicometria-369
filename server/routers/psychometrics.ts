@@ -5,6 +5,7 @@ import {
   bootstrapCatalog,
   completeAssignment,
   createAssignment,
+  createAssignmentBattery,
   createPerson,
   getOrganization,
   getPersonHistory,
@@ -26,6 +27,10 @@ const scoringConfigSchema = z.object({
   mediumMax: z.number().min(0).max(100),
   referenceLabel: z.string().min(3).max(120),
   version: z.string().min(1).max(50),
+  mode: z.enum(["performance", "profile", "situational"]).optional(),
+  evidenceStatus: z.enum(["pilot", "validated"]).optional(),
+  construct: z.string().min(3).max(240).optional(),
+  source: z.string().min(3).max(500).optional(),
   percentileReference: z.object({
     p25Score: z.number().min(1).max(98),
     p50Score: z.number().min(2).max(99),
@@ -78,6 +83,13 @@ export const psychometricsRouter = router({
         process: z.string().min(2).max(120),
       }))
       .mutation(async ({ input }) => createAssignment(input)),
+    createBattery: adminProcedure
+      .input(z.object({
+        personId: z.number().int().positive(),
+        testIds: z.array(z.number().int().positive()).min(1).max(10),
+        process: z.string().min(2).max(120),
+      }))
+      .mutation(async ({ input }) => createAssignmentBattery(input)),
     mine: protectedProcedure.query(async ({ ctx }) => listUserAssignments(ctx.user)),
     session: protectedProcedure
       .input(z.object({ assignmentId: z.number().int().positive() }))
