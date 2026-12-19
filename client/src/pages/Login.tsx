@@ -7,6 +7,8 @@ import { FormEvent, useState } from "react";
 import { Link } from "wouter";
 
 export default function Login() {
+  const returnTo = typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("returnTo") ?? "";
+  const safeReturnTo = returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/";
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -31,7 +33,7 @@ export default function Login() {
       } else {
         await signInWithPassword(email.trim(), password);
       }
-      window.location.href = "/admin";
+      window.location.href = safeReturnTo;
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No fue posible iniciar sesión.");
     } finally {
@@ -60,3 +62,4 @@ export default function Login() {
     </main>
   );
 }
+

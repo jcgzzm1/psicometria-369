@@ -33,7 +33,7 @@ const situationalConfig = (construct: string, version = "pilot-0.2") => ({
 export const ENTERPRISE_TESTS: TestDefinition[] = [
   {
     code: "RL_PILOT_01",
-    name: "Razonamiento lógico y solución de problemas — Piloto",
+    name: "369 Capacidad Lógica — Piloto",
     category: "reasoning",
     audience: "todos",
     durationMinutes: 12,
@@ -61,7 +61,7 @@ export const ENTERPRISE_TESTS: TestDefinition[] = [
   },
   {
     code: "AT_PILOT_01",
-    name: "Atención, precisión y seguimiento de instrucciones — Piloto",
+    name: "369 Precisión — Piloto",
     category: "reasoning",
     audience: "operativo",
     durationMinutes: 9,
@@ -89,7 +89,7 @@ export const ENTERPRISE_TESTS: TestDefinition[] = [
   },
   {
     code: "RM_PILOT_01",
-    name: "Razonamiento mecánico básico — Piloto",
+    name: "369 Aptitud Técnica — Piloto",
     category: "reasoning",
     audience: "operativo",
     durationMinutes: 10,
@@ -117,7 +117,7 @@ export const ENTERPRISE_TESTS: TestDefinition[] = [
   },
   {
     code: "SO_PILOT_01",
-    name: "Juicio de seguridad y confiabilidad operativa — Piloto",
+    name: "369 Seguridad — Piloto",
     category: "competency",
     audience: "operativo",
     durationMinutes: 10,
@@ -145,7 +145,7 @@ export const ENTERPRISE_TESTS: TestDefinition[] = [
   },
   {
     code: "JS_MM_PILOT_01",
-    name: "Juicio situacional para mandos medios — Piloto",
+    name: "369 Liderazgo — Piloto",
     category: "competency",
     audience: "mandos_medios",
     durationMinutes: 16,
@@ -186,7 +186,7 @@ export type BatteryDefinition = {
 export const BATTERY_CATALOG: BatteryDefinition[] = [
   {
     code: "OPERATIVO_ESENCIAL",
-    name: "Batería operativa esencial",
+    name: "369 Operativo Esencial",
     audience: "operativo",
     description: "Precisión, razonamiento numérico, juicio de seguridad y perfil de trabajo para puestos operativos generales.",
     estimatedMinutes: 47,
@@ -194,7 +194,7 @@ export const BATTERY_CATALOG: BatteryDefinition[] = [
   },
   {
     code: "OPERATIVO_TECNICO",
-    name: "Batería operativa técnica",
+    name: "369 Operativo Técnico",
     audience: "operativo",
     description: "Añade razonamiento lógico y mecánico para mantenimiento, producción, almacén y funciones técnicas.",
     estimatedMinutes: 69,
@@ -202,7 +202,7 @@ export const BATTERY_CATALOG: BatteryDefinition[] = [
   },
   {
     code: "MANDO_MEDIO_ESENCIAL",
-    name: "Batería de mandos medios",
+    name: "369 Mandos Medios",
     audience: "mandos_medios",
     description: "Razonamiento, juicio de supervisión, competencias transversales y perfil de trabajo para jefaturas y supervisión.",
     estimatedMinutes: 64,
@@ -216,3 +216,4 @@ export const PERSONALITY_SOURCE_NOTE = {
 };
 
 export const DEFAULT_PROFILE_OPTIONS = likertOptions;
+

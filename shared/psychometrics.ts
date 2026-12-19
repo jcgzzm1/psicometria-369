@@ -57,7 +57,7 @@ const likertOptions: ItemOption[] = [
 const BASE_TEST_CATALOG: TestDefinition[] = [
   {
     code: "RV_MVP_01",
-    name: "Razonamiento verbal — MVP",
+    name: "369 Capacidad Verbal — Piloto",
     category: "reasoning",
     audience: "todos",
     durationMinutes: 8,
@@ -145,7 +145,7 @@ const BASE_TEST_CATALOG: TestDefinition[] = [
   },
   {
     code: "RN_MVP_01",
-    name: "Razonamiento numérico — MVP",
+    name: "369 Capacidad Numérica — Piloto",
     category: "reasoning",
     audience: "todos",
     durationMinutes: 8,
@@ -233,7 +233,7 @@ const BASE_TEST_CATALOG: TestDefinition[] = [
   },
   {
     code: "BF_MVP_01",
-    name: "Estilo de trabajo Big Five — adaptado MVP",
+    name: "369 Estilo de Trabajo — Piloto",
     category: "personality",
     audience: "todos",
     durationMinutes: 10,
@@ -291,7 +291,7 @@ const BASE_TEST_CATALOG: TestDefinition[] = [
   },
   {
     code: "CL_MVP_01",
-    name: "Competencias laborales transversales — MVP",
+    name: "369 Competencias — Piloto",
     category: "competency",
     audience: "todos",
     durationMinutes: 8,
@@ -329,4 +329,5 @@ const BASE_TEST_CATALOG: TestDefinition[] = [
 export const TEST_CATALOG: TestDefinition[] = [...BASE_TEST_CATALOG, ...ENTERPRISE_TESTS];
 
 export const getCatalogTest = (code: string) => TEST_CATALOG.find(test => test.code === code);
+
 

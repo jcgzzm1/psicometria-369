@@ -49,7 +49,7 @@ describe("contratos de procedimientos psicométricos", () => {
     const caller = appRouter.createCaller(createUserContext());
 
     await expect(caller.psychometrics.assignments.acceptConsent({ assignmentId: 7, documentVersion: "v-2026" })).resolves.toEqual({ success: true });
-    expect(mocks.acceptConsent).toHaveBeenCalledWith(7, "v-2026", expect.objectContaining({ id: 24, role: "user" }));
+    expect(mocks.acceptConsent).toHaveBeenCalledWith(7, "v-2026", expect.objectContaining({ id: 24, role: "user" }), undefined);
   });
 
   it("persiste una respuesta válida y devuelve la marca de guardado", async () => {
@@ -59,7 +59,7 @@ describe("contratos de procedimientos psicométricos", () => {
     const result = await caller.psychometrics.assignments.saveResponse({ assignmentId: 7, itemId: 14, value: 4 });
 
     expect(result.success).toBe(true);
-    expect(mocks.saveItemResponse).toHaveBeenCalledWith(7, 14, 4, expect.objectContaining({ id: 24 }));
+    expect(mocks.saveItemResponse).toHaveBeenCalledWith(7, 14, 4, expect.objectContaining({ id: 24 }), undefined);
   });
 
   it("expone respuestas persistidas y punto de reanudación de una sesión", async () => {
@@ -77,7 +77,7 @@ describe("contratos de procedimientos psicométricos", () => {
 
     expect(session.responses).toEqual({ item_1: 4, item_2: 3 });
     expect(session.resume).toMatchObject({ progressPercent: 40, nextItemIndex: 2 });
-    expect(mocks.getAssignmentSession).toHaveBeenCalledWith(7, expect.objectContaining({ id: 24 }));
+    expect(mocks.getAssignmentSession).toHaveBeenCalledWith(7, expect.objectContaining({ id: 24 }), undefined);
   });
 
   it("finaliza la sesión mediante el procedimiento protegido", async () => {
@@ -85,6 +85,7 @@ describe("contratos de procedimientos psicométricos", () => {
     const caller = appRouter.createCaller(createUserContext());
 
     await expect(caller.psychometrics.assignments.complete({ assignmentId: 7 })).resolves.toMatchObject({ level: "alto" });
-    expect(mocks.completeAssignment).toHaveBeenCalledWith(7, expect.objectContaining({ id: 24 }));
+    expect(mocks.completeAssignment).toHaveBeenCalledWith(7, expect.objectContaining({ id: 24 }), undefined);
   });
 });
+

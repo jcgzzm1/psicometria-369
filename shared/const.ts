@@ -1,4 +1,5 @@
 export const COOKIE_NAME = "app_session_id";
+export const ORGANIZATION_COOKIE_NAME = "psicometria_org";
 export const ONE_YEAR_MS = 1000 * 60 * 60 * 24 * 365;
 export const AXIOS_TIMEOUT_MS = 30_000;
 export const UNAUTHED_ERR_MSG = 'Please login (10001)';
@@ -35,3 +36,4 @@ export const decodeOAuthState = (state: string): OAuthState => {
   }
   return { redirectUri: decoded };
 };
+

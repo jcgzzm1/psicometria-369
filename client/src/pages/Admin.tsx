@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { trpc } from "@/lib/trpc";
-import { AlertCircle, ArrowUpRight, BarChart3, CheckCircle2, ClipboardList, Loader2, Plus, ShieldCheck, UsersRound } from "lucide-react";
+import { AlertCircle, ArrowUpRight, BarChart3, CheckCircle2, ClipboardList, Copy, Loader2, Plus, ShieldCheck, UsersRound } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useRoute } from "wouter";
 import { toast } from "sonner";
@@ -31,13 +31,13 @@ function AdminFrame({ children }: { children: React.ReactNode }) {
   const { user, loading, isAuthenticated, error, refresh } = useAuth();
   if (loading) return <div className="min-h-screen grid place-items-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
   if (!isAuthenticated) return <div className="min-h-screen grid place-items-center p-6 text-center"><div><ShieldCheck className="mx-auto mb-4 h-10 w-10 text-primary" /><h1 className="font-editorial text-3xl">Acceso protegido</h1><p className="mt-2 max-w-md text-muted-foreground">{error ? "No fue posible recuperar tu sesión en este dominio. Vuelve a iniciar sesión y luego reintenta." : "Inicia sesión en este dominio para consultar catálogo, evaluaciones y resultados."}</p><div className="mt-5 flex justify-center gap-2"><Button onClick={() => startLogin()}>Iniciar sesión</Button>{error && <Button variant="outline" onClick={() => refresh()}>Reintentar</Button>}</div></div></div>;
-  if (user?.role !== "admin") return <div className="min-h-screen grid place-items-center p-6 text-center"><div><AlertCircle className="mx-auto mb-4 h-10 w-10 text-amber-600" /><h1 className="font-editorial text-3xl">Este espacio es para Recursos Humanos</h1><p className="mt-2 text-muted-foreground">Tu cuenta puede consultar las evaluaciones que se te han asignado.</p><Link href="/mis-evaluaciones"><Button className="mt-5">Ver mis evaluaciones</Button></Link></div></div>;
+  if (!user?.organization || user.organization.role === "viewer") return <div className="min-h-screen grid place-items-center p-6 text-center"><div><AlertCircle className="mx-auto mb-4 h-10 w-10 text-amber-600" /><h1 className="font-editorial text-3xl">Selecciona o crea una empresa</h1><p className="mt-2 text-muted-foreground">Necesitas un espacio empresarial con permisos de operación para administrar evaluaciones.</p><div className="mt-5 flex justify-center gap-3"><Link href="/admin/organizaciones"><Button>Gestionar empresas</Button></Link><Link href="/mis-evaluaciones"><Button variant="outline">Mis evaluaciones</Button></Link></div></div></div>;
   return <DashboardLayout>{children}</DashboardLayout>;
 }
 
 function useAdminQueryReady() {
   const { user, loading, isAuthenticated } = useAuth();
-  return !loading && isAuthenticated && user?.role === "admin";
+  return !loading && isAuthenticated && Boolean(user?.organization && user.organization.role !== "viewer");
 }
 
 function MetricCard({ label, value, caption, tone = "teal" }: MetricProps) {
@@ -111,17 +111,18 @@ export function AdminAssignments() {
   const [testId, setTestId] = useState("");
   const [selection, setSelection] = useState("single");
   const [process, setProcess] = useState("");
+  const [lastCandidateInvite, setLastCandidateInvite] = useState("");
   const resetForm = () => { setPersonId(""); setTestId(""); setSelection("single"); setProcess(""); };
   const refreshAssignments = () => {
     void utils.psychometrics.assignments.listAdmin.invalidate();
     void utils.psychometrics.dashboard.overview.invalidate();
   };
   const create = trpc.psychometrics.assignments.create.useMutation({
-    onSuccess: () => { refreshAssignments(); resetForm(); toast.success("Evaluación asignada."); },
+    onSuccess: data => { setLastCandidateInvite(`${window.location.origin}/invitacion/${data.invitation.token}`); refreshAssignments(); resetForm(); toast.success("Evaluación e invitación creadas."); },
     onError: error => toast.error(error.message),
   });
   const createBattery = trpc.psychometrics.assignments.createBattery.useMutation({
-    onSuccess: data => { refreshAssignments(); resetForm(); toast.success(`${data.count} evaluaciones asignadas.`); },
+    onSuccess: data => { setLastCandidateInvite(`${window.location.origin}/invitacion/${data.invitation.token}`); refreshAssignments(); resetForm(); toast.success(`${data.count} evaluaciones e invitación creadas.`); },
     onError: error => toast.error(error.message),
   });
   const selectedBattery = BATTERY_CATALOG.find(battery => battery.code === selection);
@@ -148,6 +149,7 @@ export function AdminAssignments() {
         <Field label="Proceso"><Input required placeholder="Ej. Selección Supervisor de turno" value={process} onChange={event => setProcess(event.target.value)} /></Field>
         {!tests.data?.length && <p className="rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900">Primero carga el catálogo para habilitar los instrumentos.</p>}
         <Button className="w-full" disabled={!canAssign || submitting}>{submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{selection === "single" ? "Asignar evaluación" : "Asignar batería completa"}</Button>
+        {lastCandidateInvite && <div className="rounded-2xl bg-teal-50 p-4 text-sm text-teal-950"><p className="font-bold">Invitación lista para la persona evaluada</p><p className="mt-2 break-all text-xs">{lastCandidateInvite}</p><Button type="button" size="sm" variant="outline" className="mt-3" onClick={async () => { await navigator.clipboard.writeText(lastCandidateInvite); toast.success("Enlace copiado."); }}><Copy className="mr-2 h-4 w-4" />Copiar enlace</Button></div>}
       </form>
       <div className="metric-card"><div className="flex items-center justify-between"><div><h2 className="font-editorial text-2xl">Historial de asignaciones</h2><p className="mt-1 text-sm text-muted-foreground">Seguimiento por persona, prueba y proceso.</p></div><Badge variant="secondary">{assignments.data?.length ?? 0}</Badge></div>{assignments.data?.length ? <div className="mt-5 overflow-x-auto"><table className="w-full min-w-[640px] text-left text-sm"><thead className="border-b text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="pb-3">Persona</th><th className="pb-3">Evaluación</th><th className="pb-3">Proceso</th><th className="pb-3">Estado</th><th className="pb-3 text-right">Reporte</th></tr></thead><tbody>{assignments.data.map((assignment: Assignment) => <tr className="border-b border-border/55 last:border-0" key={assignment.assignmentId}><td className="py-4"><p className="font-bold">{assignment.fullName}</p><p className="text-xs text-muted-foreground">{assignment.position}</p></td><td className="py-4">{assignment.testName}</td><td className="py-4 text-muted-foreground">{assignment.process}</td><td className="py-4"><StatusBadge status={assignment.status} /></td><td className="py-4 text-right">{assignment.status === "completed" ? <Link href={`/resultados/${assignment.assignmentId}`}><Button size="sm" variant="outline">Ver</Button></Link> : <span className="text-xs text-muted-foreground">Pendiente</span>}</td></tr>)}</tbody></table></div> : <EmptyState icon={<ClipboardList className="h-6 w-6" />} title="Todavía no hay asignaciones" body="Cuando una persona reciba una prueba, aparecerá aquí su estado y acceso al reporte." />}</div>
     </div>
@@ -196,3 +198,4 @@ function PrivacyConfiguration() {
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) { return <div className="space-y-2"><Label className="text-sm font-bold">{label}</Label>{children}</div>; }
+

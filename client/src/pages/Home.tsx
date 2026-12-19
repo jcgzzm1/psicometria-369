@@ -30,10 +30,10 @@ const isStaticPreview = import.meta.env.MODE === "pages";
 type IconType = ComponentType<{ className?: string }>;
 
 const instruments: Array<{ icon: IconType; name: string; construct: string; duration: string; format: string }> = [
-  { icon: BrainCircuit, name: "Razonamiento verbal", construct: "Comprensión de información y relaciones de significado.", duration: "8 min", format: "Selección única" },
-  { icon: Calculator, name: "Razonamiento numérico", construct: "Interpretación cuantitativa y solución de problemas de trabajo.", duration: "8 min", format: "Selección única" },
-  { icon: Network, name: "Estilo de trabajo Big Five", construct: "Cinco dimensiones de personalidad descritas en contexto laboral.", duration: "10 min", format: "Escala Likert" },
-  { icon: Target, name: "Competencias transversales", construct: "Resultados, colaboración, calidad, seguridad y adaptabilidad.", duration: "8 min", format: "Escala Likert" },
+  { icon: BrainCircuit, name: "369 Capacidad", construct: "Razonamiento verbal, numérico y lógico para resolver problemas de trabajo.", duration: "28 min", format: "Tres módulos" },
+  { icon: Calculator, name: "369 Precisión", construct: "Atención, detección de errores y seguimiento exacto de instrucciones.", duration: "9 min", format: "Selección única" },
+  { icon: Network, name: "369 Estilo", construct: "Cinco dimensiones de personalidad laboral descritas sin aprobado o reprobado.", duration: "15 min", format: "Escala Likert" },
+  { icon: Target, name: "369 Liderazgo", construct: "Juicio de supervisión, decisiones, coordinación, personas y ética.", duration: "16 min", format: "Situaciones laborales" },
 ];
 
 const evidenceAreas: Array<{ icon: IconType; title: string; body: string }> = [
@@ -66,7 +66,7 @@ function BrandMark() {
 
 export default function Home() {
   const { user, isAuthenticated, logout } = useAuth({ disabled: isStaticPreview });
-  const workspacePath = user?.role === "admin" ? "/admin" : "/mis-evaluaciones";
+  const workspacePath = user?.organization ? "/admin" : user?.organizations?.length ? "/admin/organizaciones" : "/mis-evaluaciones";
 
   const primaryAction = isStaticPreview ? (
     <a href="#instrumentos"><Button size="lg" className="min-h-12 px-6 text-base">Conocer la plataforma</Button></a>
@@ -185,7 +185,7 @@ export default function Home() {
           <div className="container">
             <div className="grid gap-7 lg:grid-cols-[.72fr_1.28fr] lg:items-end">
               <div><p className="text-sm font-extrabold uppercase tracking-[0.16em] text-primary">Catálogo inicial</p><h2 className="mt-4 max-w-xl font-editorial text-4xl leading-tight sm:text-5xl">Instrumentos con alcance explícito.</h2></div>
-              <p className="max-w-2xl text-base leading-7 text-muted-foreground lg:justify-self-end">La plataforma comienza con cuatro instrumentos breves para contexto laboral. Se muestran como versiones MVP en validación; sus resultados son descriptivos y no sustituyen una evaluación profesional integral.</p>
+              <p className="max-w-2xl text-base leading-7 text-muted-foreground lg:justify-self-end">El catálogo reúne nueve instrumentos y tres baterías para puestos operativos, técnicos y mandos medios. Se muestran como versiones piloto; sus resultados requieren revisión profesional y validación con la población objetivo.</p>
             </div>
             <div className="mt-10 grid gap-5 md:grid-cols-2">
               {instruments.map(instrument => (
@@ -252,3 +252,4 @@ export default function Home() {
     </div>
   );
 }
+

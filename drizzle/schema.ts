@@ -22,6 +22,8 @@ export const itemTypeEnum = pgEnum("item_type", ["single_choice", "likert"]);
 export const assignmentStatusEnum = pgEnum("assignment_status", ["assigned", "in_progress", "completed", "expired"]);
 export const resultLevelEnum = pgEnum("result_level", ["bajo", "medio", "alto"]);
 export const recommendationEnum = pgEnum("recommendation", ["seleccion", "desarrollo", "alerta"]);
+export const organizationMemberRoleEnum = pgEnum("organization_member_role", ["owner", "admin", "recruiter", "viewer"]);
+export const invitationStatusEnum = pgEnum("invitation_status", ["pending", "accepted", "revoked", "expired"]);
 
 const auditTimestamp = (name: string) => timestamp(name, { withTimezone: true }).defaultNow().notNull();
 const updatedTimestamp = (name: string) => auditTimestamp(name).$onUpdate(() => new Date());
@@ -44,6 +46,7 @@ export type InsertUser = typeof users.$inferInsert;
 export const organizations = pgTable("organizations", {
   id: serial("id").primaryKey(),
   name: varchar("name", { length: 180 }).notNull(),
+  slug: varchar("slug", { length: 100 }).notNull().unique(),
   legalName: varchar("legalName", { length: 240 }),
   address: text("address"),
   privacyContactEmail: varchar("privacyContactEmail", { length: 320 }),
@@ -52,6 +55,36 @@ export const organizations = pgTable("organizations", {
   createdAt: auditTimestamp("createdAt"),
   updatedAt: updatedTimestamp("updatedAt"),
 });
+
+export const organizationMembers = pgTable("organization_members", {
+  id: serial("id").primaryKey(),
+  organizationId: integer("organizationId").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+  userId: integer("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  role: organizationMemberRoleEnum("role").default("recruiter").notNull(),
+  createdAt: auditTimestamp("createdAt"),
+  updatedAt: updatedTimestamp("updatedAt"),
+}, table => ({
+  organizationUserUnique: uniqueIndex("organization_members_org_user_unique").on(table.organizationId, table.userId),
+  userIndex: index("organization_members_user_idx").on(table.userId),
+}));
+
+export const organizationInvitations = pgTable("organization_invitations", {
+  id: serial("id").primaryKey(),
+  organizationId: integer("organizationId").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+  email: varchar("email", { length: 320 }).notNull(),
+  role: organizationMemberRoleEnum("role").default("recruiter").notNull(),
+  tokenHash: varchar("tokenHash", { length: 64 }).notNull().unique(),
+  status: invitationStatusEnum("status").default("pending").notNull(),
+  expiresAt: timestamp("expiresAt", { withTimezone: true }).notNull(),
+  invitedByUserId: integer("invitedByUserId").notNull().references(() => users.id, { onDelete: "restrict" }),
+  acceptedByUserId: integer("acceptedByUserId").references(() => users.id, { onDelete: "set null" }),
+  acceptedAt: timestamp("acceptedAt", { withTimezone: true }),
+  createdAt: auditTimestamp("createdAt"),
+  updatedAt: updatedTimestamp("updatedAt"),
+}, table => ({
+  organizationIndex: index("organization_invitations_org_idx").on(table.organizationId),
+  emailIndex: index("organization_invitations_email_idx").on(table.email),
+}));
 
 export const people = pgTable("people", {
   id: serial("id").primaryKey(),
@@ -83,6 +116,19 @@ export const psychometricTests = pgTable("psychometric_tests", {
   createdAt: auditTimestamp("createdAt"),
   updatedAt: updatedTimestamp("updatedAt"),
 });
+
+export const organizationTestSettings = pgTable("organization_test_settings", {
+  id: serial("id").primaryKey(),
+  organizationId: integer("organizationId").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+  testId: integer("testId").notNull().references(() => psychometricTests.id, { onDelete: "cascade" }),
+  scoringConfig: jsonb("scoringConfig").notNull(),
+  isActive: boolean("isActive").default(true).notNull(),
+  createdAt: auditTimestamp("createdAt"),
+  updatedAt: updatedTimestamp("updatedAt"),
+}, table => ({
+  organizationTestUnique: uniqueIndex("organization_test_settings_org_test_unique").on(table.organizationId, table.testId),
+  organizationIndex: index("organization_test_settings_org_idx").on(table.organizationId),
+}));
 
 export const testDimensions = pgTable("test_dimensions", {
   id: serial("id").primaryKey(),
@@ -130,6 +176,25 @@ export const evaluationAssignments = pgTable("evaluation_assignments", {
   personIndex: index("assignments_person_idx").on(table.personId),
   testIndex: index("assignments_test_idx").on(table.testId),
   statusIndex: index("assignments_status_idx").on(table.status),
+}));
+
+export const assessmentInvitations = pgTable("assessment_invitations", {
+  id: serial("id").primaryKey(),
+  organizationId: integer("organizationId").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+  personId: integer("personId").notNull().references(() => people.id, { onDelete: "cascade" }),
+  process: varchar("process", { length: 120 }).notNull(),
+  email: varchar("email", { length: 320 }).notNull(),
+  tokenHash: varchar("tokenHash", { length: 64 }).notNull().unique(),
+  status: invitationStatusEnum("status").default("pending").notNull(),
+  expiresAt: timestamp("expiresAt", { withTimezone: true }).notNull(),
+  invitedByUserId: integer("invitedByUserId").notNull().references(() => users.id, { onDelete: "restrict" }),
+  acceptedByUserId: integer("acceptedByUserId").references(() => users.id, { onDelete: "set null" }),
+  acceptedAt: timestamp("acceptedAt", { withTimezone: true }),
+  createdAt: auditTimestamp("createdAt"),
+  updatedAt: updatedTimestamp("updatedAt"),
+}, table => ({
+  organizationIndex: index("assessment_invitations_org_idx").on(table.organizationId),
+  personProcessIndex: index("assessment_invitations_person_process_idx").on(table.personId, table.process),
 }));
 
 export const itemResponses = pgTable("item_responses", {

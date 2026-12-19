@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { startLogin } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { ClipboardCheck, FileBarChart2, LayoutDashboard, LogOut, PanelLeft, SlidersHorizontal, Users } from "lucide-react";
+import { Building2, ClipboardCheck, FileBarChart2, LayoutDashboard, LogOut, PanelLeft, SlidersHorizontal, Users } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
@@ -33,6 +33,7 @@ const menuItems = [
   { icon: Users, label: "Personas", path: "/admin/personas" },
   { icon: ClipboardCheck, label: "Asignaciones", path: "/admin/asignaciones" },
   { icon: SlidersHorizontal, label: "Instrumentos", path: "/admin/instrumentos" },
+  { icon: Building2, label: "Empresas y equipo", path: "/admin/organizaciones" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";
@@ -180,9 +181,7 @@ function DashboardLayoutContent({
               </button>
               {!isCollapsed ? (
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="font-semibold tracking-tight truncate">
-                    {BRAND_NAME}
-                  </span>
+                  <span className="min-w-0"><span className="block truncate font-semibold tracking-tight">{BRAND_NAME}</span><span className="block truncate text-[11px] text-muted-foreground">{user?.organization?.name ?? "Sin empresa"}</span></span>
                 </div>
               ) : null}
             </div>
@@ -272,3 +271,4 @@ function DashboardLayoutContent({
     </>
   );
 }
+
