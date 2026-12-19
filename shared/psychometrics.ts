@@ -1,3 +1,5 @@
+import { ENTERPRISE_TESTS } from "./enterpriseAssessments.js";
+
 export type ItemOption = {
   label: string;
   value: number;
@@ -30,6 +32,10 @@ export type TestDefinition = {
     mediumMax: number;
     referenceLabel: string;
     version: string;
+    mode?: "performance" | "profile" | "situational";
+    evidenceStatus?: "pilot" | "validated";
+    construct?: string;
+    source?: string;
     percentileReference?: {
       p25Score: number;
       p50Score: number;
@@ -48,10 +54,10 @@ const likertOptions: ItemOption[] = [
   { label: "Totalmente de acuerdo", value: 5 },
 ];
 
-export const TEST_CATALOG: TestDefinition[] = [
+const BASE_TEST_CATALOG: TestDefinition[] = [
   {
     code: "RV_MVP_01",
-    name: "Razonamiento verbal — MVP",
+    name: "369 Capacidad Verbal — Piloto",
     category: "reasoning",
     audience: "todos",
     durationMinutes: 8,
@@ -62,6 +68,10 @@ export const TEST_CATALOG: TestDefinition[] = [
       mediumMax: 69,
       referenceLabel: "Índice de referencia preliminar",
       version: "mvp-0.1",
+      mode: "performance",
+      evidenceStatus: "pilot",
+      construct: "Comprensión verbal aplicada al trabajo",
+      source: "Reactivos originales de Psicometria 369; requiere validación local.",
     },
     dimensions: [
       {
@@ -135,7 +145,7 @@ export const TEST_CATALOG: TestDefinition[] = [
   },
   {
     code: "RN_MVP_01",
-    name: "Razonamiento numérico — MVP",
+    name: "369 Capacidad Numérica — Piloto",
     category: "reasoning",
     audience: "todos",
     durationMinutes: 8,
@@ -146,6 +156,10 @@ export const TEST_CATALOG: TestDefinition[] = [
       mediumMax: 69,
       referenceLabel: "Índice de referencia preliminar",
       version: "mvp-0.1",
+      mode: "performance",
+      evidenceStatus: "pilot",
+      construct: "Razonamiento numérico aplicado al trabajo",
+      source: "Reactivos originales de Psicometria 369; requiere validación local.",
     },
     dimensions: [
       {
@@ -219,7 +233,7 @@ export const TEST_CATALOG: TestDefinition[] = [
   },
   {
     code: "BF_MVP_01",
-    name: "Estilo de trabajo Big Five — adaptado MVP",
+    name: "369 Estilo de Trabajo — Piloto",
     category: "personality",
     audience: "todos",
     durationMinutes: 10,
@@ -230,6 +244,10 @@ export const TEST_CATALOG: TestDefinition[] = [
       mediumMax: 69,
       referenceLabel: "Índice descriptivo preliminar",
       version: "mvp-0.1",
+      mode: "profile",
+      evidenceStatus: "pilot",
+      construct: "Perfil de personalidad Big Five en contexto laboral",
+      source: "Marco Big Five e IPIP de dominio público; adaptación laboral en español pendiente de validación local.",
     },
     dimensions: [
       { id: "apertura", name: "Apertura", description: "Preferencia por aprender, explorar alternativas y adaptarse a nuevas ideas." },
@@ -249,11 +267,31 @@ export const TEST_CATALOG: TestDefinition[] = [
       { id: "bf_08", dimensionId: "amabilidad", prompt: "Me cuesta colaborar cuando una persona trabaja de forma distinta a mí.", type: "likert", options: likertOptions, reverseScored: true },
       { id: "bf_09", dimensionId: "estabilidad", prompt: "Mantengo la calma cuando surge un imprevisto relevante.", type: "likert", options: likertOptions },
       { id: "bf_10", dimensionId: "estabilidad", prompt: "Una presión moderada suele impedirme continuar con mis tareas.", type: "likert", options: likertOptions, reverseScored: true },
+      { id: "bf_11", dimensionId: "apertura", prompt: "Disfruto encontrar maneras distintas de resolver un problema de trabajo.", type: "likert", options: likertOptions },
+      { id: "bf_12", dimensionId: "apertura", prompt: "Me interesa comprender ideas nuevas aunque al principio sean complejas.", type: "likert", options: likertOptions },
+      { id: "bf_13", dimensionId: "apertura", prompt: "Evito aprender herramientas nuevas si puedo seguir haciendo lo mismo.", type: "likert", options: likertOptions, reverseScored: true },
+      { id: "bf_14", dimensionId: "apertura", prompt: "Cuando un método falla, genero alternativas antes de rendirme.", type: "likert", options: likertOptions },
+      { id: "bf_15", dimensionId: "responsabilidad", prompt: "Mantengo ordenados los datos y materiales necesarios para mi trabajo.", type: "likert", options: likertOptions },
+      { id: "bf_16", dimensionId: "responsabilidad", prompt: "Reviso los detalles importantes antes de entregar una tarea.", type: "likert", options: likertOptions },
+      { id: "bf_17", dimensionId: "responsabilidad", prompt: "Con frecuencia olvido compromisos que ya había aceptado.", type: "likert", options: likertOptions, reverseScored: true },
+      { id: "bf_18", dimensionId: "responsabilidad", prompt: "Termino lo que comienzo incluso cuando la tarea se vuelve repetitiva.", type: "likert", options: likertOptions },
+      { id: "bf_19", dimensionId: "extraversión", prompt: "Inicio conversaciones de trabajo cuando necesito coordinarme con otras personas.", type: "likert", options: likertOptions },
+      { id: "bf_20", dimensionId: "extraversión", prompt: "Me siento cómodo presentando información ante un grupo.", type: "likert", options: likertOptions },
+      { id: "bf_21", dimensionId: "extraversión", prompt: "Prefiero mantenerme al margen aunque el equipo necesite participación.", type: "likert", options: likertOptions, reverseScored: true },
+      { id: "bf_22", dimensionId: "extraversión", prompt: "Suelo transmitir energía cuando colaboro con otras personas.", type: "likert", options: likertOptions },
+      { id: "bf_23", dimensionId: "amabilidad", prompt: "Trato con respeto a las personas incluso durante un desacuerdo.", type: "likert", options: likertOptions },
+      { id: "bf_24", dimensionId: "amabilidad", prompt: "Escucho antes de asumir que ya entendí la posición de otra persona.", type: "likert", options: likertOptions },
+      { id: "bf_25", dimensionId: "amabilidad", prompt: "Tiendo a imponer mi punto de vista sin considerar el impacto en el equipo.", type: "likert", options: likertOptions, reverseScored: true },
+      { id: "bf_26", dimensionId: "amabilidad", prompt: "Ofrezco ayuda cuando una persona del equipo enfrenta una carga inesperada.", type: "likert", options: likertOptions },
+      { id: "bf_27", dimensionId: "estabilidad", prompt: "Recupero la concentración después de un contratiempo.", type: "likert", options: likertOptions },
+      { id: "bf_28", dimensionId: "estabilidad", prompt: "Puedo tomar decisiones con calma cuando hay presión moderada.", type: "likert", options: likertOptions },
+      { id: "bf_29", dimensionId: "estabilidad", prompt: "Los cambios pequeños suelen alterarme durante mucho tiempo.", type: "likert", options: likertOptions, reverseScored: true },
+      { id: "bf_30", dimensionId: "estabilidad", prompt: "Mantengo un ritmo estable aun cuando aparecen varias prioridades.", type: "likert", options: likertOptions },
     ],
   },
   {
     code: "CL_MVP_01",
-    name: "Competencias laborales transversales — MVP",
+    name: "369 Competencias — Piloto",
     category: "competency",
     audience: "todos",
     durationMinutes: 8,
@@ -264,6 +302,10 @@ export const TEST_CATALOG: TestDefinition[] = [
       mediumMax: 69,
       referenceLabel: "Índice descriptivo preliminar",
       version: "mvp-0.1",
+      mode: "profile",
+      evidenceStatus: "pilot",
+      construct: "Competencias laborales transversales autoinformadas",
+      source: "Reactivos originales de Psicometria 369; uso descriptivo y de desarrollo.",
     },
     dimensions: [
       { id: "orientacion_resultados", name: "Orientación a resultados", description: "Seguimiento de prioridades y cumplimiento de compromisos." },
@@ -284,4 +326,8 @@ export const TEST_CATALOG: TestDefinition[] = [
   },
 ];
 
+export const TEST_CATALOG: TestDefinition[] = [...BASE_TEST_CATALOG, ...ENTERPRISE_TESTS];
+
 export const getCatalogTest = (code: string) => TEST_CATALOG.find(test => test.code === code);
+
+

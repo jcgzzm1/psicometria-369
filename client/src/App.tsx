@@ -1,23 +1,30 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
-import { Route, Switch } from "wouter";
+import { Route, Router as WouterRouter, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { AdminAssignments, AdminDashboard, AdminInstruments, AdminPeople, AdminPersonHistory } from "./pages/Admin";
 import { AssessmentPage, CandidateHome, ResultReport } from "./pages/Evaluation";
 import Home from "./pages/Home";
+import Login from "./pages/Login";
+import OrganizationsPage from "./pages/Organizations";
+import { AssessmentInvitationPage, OrganizationInvitationPage } from "./pages/Invitations";
 
-function Router() {
+function AppRoutes() {
   // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      <Route path={"/login"} component={Login} />
+      <Route path={"/unirse/:token"} component={OrganizationInvitationPage} />
+      <Route path={"/invitacion/:token"} component={AssessmentInvitationPage} />
       <Route path={"/admin"} component={AdminDashboard} />
       <Route path={"/admin/personas"} component={AdminPeople} />
       <Route path={"/admin/personas/:id"} component={AdminPersonHistory} />
       <Route path={"/admin/asignaciones"} component={AdminAssignments} />
       <Route path={"/admin/instrumentos"} component={AdminInstruments} />
+      <Route path={"/admin/organizaciones"} component={OrganizationsPage} />
       <Route path={"/mis-evaluaciones"} component={CandidateHome} />
       <Route path={"/evaluacion/:id"} component={AssessmentPage} />
       <Route path={"/resultados/:id"} component={ResultReport} />
@@ -42,7 +49,9 @@ function App() {
       >
         <TooltipProvider>
           <Toaster />
-          <Router />
+          <WouterRouter base={import.meta.env.MODE === "pages" ? "/psicometria-369" : ""}>
+            <AppRoutes />
+          </WouterRouter>
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>
@@ -50,3 +59,4 @@ function App() {
 }
 
 export default App;
+

@@ -1,4 +1,4 @@
-import type { InsertUser } from "../drizzle/schema";
+import type { InsertUser } from "../drizzle/schema.js";
 
 export function buildUserUpsertPlan(user: InsertUser, ownerOpenId: string) {
   if (!user.openId) throw new Error("User openId is required for upsert");
